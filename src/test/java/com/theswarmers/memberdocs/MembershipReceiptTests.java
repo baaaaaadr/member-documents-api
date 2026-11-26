@@ -51,8 +51,8 @@ class MembershipReceiptTests extends ApiTestSupport {
 			.getResponse()
 			.getContentAsByteArray();
 
-		assertThat(pdfText(pdf)).contains("Reçu de cotisation", "R-2026-0001", "Alice Martin", "Année 2026",
-				"50,00 €");
+		assertThat(pdfText(pdf)).contains("Association de démonstration", "Bruxelles", "Reçu de cotisation",
+				"R-2026-0001", "Alice Martin", "Année 2026", "50,00 €");
 	}
 
 	@Test

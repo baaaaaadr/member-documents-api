@@ -1,6 +1,7 @@
 package com.theswarmers.memberdocs.member;
 
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.Locale;
 
 import jakarta.persistence.Column;
@@ -44,7 +45,7 @@ public class Member {
 		this.fullName = fullName.trim();
 		this.passwordHash = passwordHash;
 		this.role = role;
-		this.createdAt = Instant.now();
+		this.createdAt = Instant.now().truncatedTo(ChronoUnit.MICROS);
 	}
 
 	public static String normalizeEmail(String email) {

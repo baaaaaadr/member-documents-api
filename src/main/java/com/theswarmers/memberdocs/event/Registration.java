@@ -1,6 +1,7 @@
 package com.theswarmers.memberdocs.event;
 
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.UUID;
 
 import jakarta.persistence.Column;
@@ -51,17 +52,19 @@ public class Registration {
 		this.event = event;
 		this.member = member;
 		this.checkinCode = UUID.randomUUID();
-		this.registeredAt = Instant.now();
+		this.registeredAt = Instant.now().truncatedTo(ChronoUnit.MICROS);
 	}
 
 	/**
+	 * Timestamps are kept to the microsecond, PostgreSQL's precision, so the API returns the same
+	 * value before and after a round trip to the database.
 	 * @return {@code false} if the member had already been checked in (scanning twice is harmless)
 	 */
 	boolean checkIn(Instant at) {
 		if (this.checkedInAt != null) {
 			return false;
 		}
-		this.checkedInAt = at;
+		this.checkedInAt = at.truncatedTo(ChronoUnit.MICROS);
 		return true;
 	}
 

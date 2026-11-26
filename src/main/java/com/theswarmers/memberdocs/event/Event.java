@@ -1,6 +1,7 @@
 package com.theswarmers.memberdocs.event;
 
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -40,7 +41,7 @@ public class Event {
 		this.startsAt = startsAt;
 		this.location = location.trim();
 		this.capacity = capacity;
-		this.createdAt = Instant.now();
+		this.createdAt = Instant.now().truncatedTo(ChronoUnit.MICROS);
 	}
 
 	public Long getId() {

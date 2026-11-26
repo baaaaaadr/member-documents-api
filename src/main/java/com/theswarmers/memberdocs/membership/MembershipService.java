@@ -1,6 +1,7 @@
 package com.theswarmers.memberdocs.membership;
 
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
@@ -43,7 +44,8 @@ public class MembershipService {
 			throw new ConflictException("A membership is already recorded for " + year);
 		}
 		String receiptNumber = this.receiptNumbers.next(year);
-		Membership membership = new Membership(member, year, amountCents, Instant.now(), receiptNumber);
+		Membership membership = new Membership(member, year, amountCents,
+				Instant.now().truncatedTo(ChronoUnit.MICROS), receiptNumber);
 		return MembershipView.of(this.memberships.save(membership));
 	}
 
