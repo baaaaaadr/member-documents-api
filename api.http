@@ -1,0 +1,65 @@
+### Walkthrough for the VS Code REST Client / IntelliJ HTTP client.
+### Start the API first: ./mvnw spring-boot:test-run  (demo admin: admin@demo.local / demo-admin-password)
+
+@base = http://localhost:8080
+
+### 1. Sign in as the demo administrator
+# @name adminLogin
+POST {{base}}/api/auth/token
+Content-Type: application/json
+
+{"email": "admin@demo.local", "password": "demo-admin-password"}
+
+### 2. Create a member
+# @name newMember
+POST {{base}}/api/admin/members
+Authorization: Bearer {{adminLogin.response.body.accessToken}}
+Content-Type: application/json
+
+{"email": "alice@example.org", "fullName": "Alice Martin", "password": "alice-long-password", "role": "MEMBER"}
+
+### 3. Record her 2026 membership fee (50.00 EUR) -> receipt R-2026-0001
+POST {{base}}/api/admin/memberships
+Authorization: Bearer {{adminLogin.response.body.accessToken}}
+Content-Type: application/json
+
+{"memberId": {{newMember.response.body.id}}, "year": 2026, "amountCents": 5000}
+
+### 4. Create an event
+# @name newEvent
+POST {{base}}/api/admin/events
+Authorization: Bearer {{adminLogin.response.body.accessToken}}
+Content-Type: application/json
+
+{"title": "Journée scientifique", "startsAt": "2027-03-18T08:30:00Z", "location": "Bruxelles", "capacity": 120}
+
+### 5. Sign in as Alice
+# @name aliceLogin
+POST {{base}}/api/auth/token
+Content-Type: application/json
+
+{"email": "alice@example.org", "password": "alice-long-password"}
+
+### 6. Alice lists her memberships (each one has GET /api/memberships/{id}/receipt.pdf)
+GET {{base}}/api/me/memberships
+Authorization: Bearer {{aliceLogin.response.body.accessToken}}
+
+### 7. Alice registers for the event
+# @name registration
+POST {{base}}/api/events/{{newEvent.response.body.id}}/registrations
+Authorization: Bearer {{aliceLogin.response.body.accessToken}}
+
+### 8. Her QR ticket (PNG)
+GET {{base}}/api/registrations/{{registration.response.body.id}}/ticket.png
+Authorization: Bearer {{aliceLogin.response.body.accessToken}}
+
+### 9. At the door, the admin scanner posts the decoded QR content
+POST {{base}}/api/admin/check-ins
+Authorization: Bearer {{adminLogin.response.body.accessToken}}
+Content-Type: application/json
+
+{"code": "paste-the-decoded-qr-content-here"}
+
+### 10. Certificate of attendance (409 before check-in, PDF after)
+GET {{base}}/api/registrations/{{registration.response.body.id}}/certificate.pdf
+Authorization: Bearer {{aliceLogin.response.body.accessToken}}
